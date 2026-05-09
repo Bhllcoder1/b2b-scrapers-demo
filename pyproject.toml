@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "b2b-scrapers-demo"
+version = "0.1.0"
+description = "Demo B2B scrapers for Alibaba, TradeKey, and Kompass"
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["b2b_scrapers*"]
