@@ -8,6 +8,8 @@ Async Python scrapers for 3 major B2B trade platforms:
 | [TradeKey.com](https://tradekey.com) | Buying leads (RFQ) | Global |
 | [Kompass.com](https://kompass.com) | Company directory | Europe / Global |
 
+Built with `httpx` + `asyncio` for concurrent fetching and `BeautifulSoup`/`lxml` for HTML parsing. Each scraper tries a list of CSS selectors in order (site markup changes over time) and falls back to returning a direct search URL if parsing yields nothing, so calls never hard-fail.
+
 ## Installation
 
 ```bash
@@ -57,6 +59,15 @@ leads = await TradeKeyScraper.search_rfqs("leather goods", country="Turkey")
 companies = await KompassScraper.search_companies("textile exporter", country="Italy")
 ```
 
+`DemoScraperService.search_all()` runs all three scrapers concurrently via `asyncio.gather` and returns the combined list.
+
+## How It Works
+
+- **Fetching** — `retry_fetch()` in `base_scraper.py` retries failed requests up to 3 times with exponential backoff (1s / 2s / 4s), and backs off 60s on HTTP 429 before retrying.
+- **Proxying (optional)** — if `SCRAPERAPI_KEY` is set, requests are routed through [ScraperAPI](https://scraperapi.com); otherwise `httpx` fetches pages directly.
+- **Parsing** — each scraper tries several CSS selector candidates per field (`try_selectors()`) to tolerate markup drift, and sanitizes extracted text (`clean_string()`) and links (`safe_url()`, `normalize_url()`) before returning results.
+- **No results** — if a page can't be fetched or parsed, the scraper returns a single fallback entry pointing at the direct search URL instead of raising.
+
 ## Environment Variables
 
 | Variable | Description |
@@ -67,3 +78,7 @@ companies = await KompassScraper.search_companies("textile exporter", country="I
 
 - Python 3.10+
 - httpx, beautifulsoup4, lxml
+
+## Disclaimer
+
+This is a demo/educational project illustrating async scraping patterns (retry logic, selector fallback chains, proxy integration). It is not affiliated with Alibaba, TradeKey, or Kompass. Scraping these sites may be subject to their respective Terms of Service — review each platform's ToS and `robots.txt` and obtain permission where required before using this against live pages, especially for production or commercial use.
