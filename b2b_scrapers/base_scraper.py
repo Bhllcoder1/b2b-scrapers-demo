@@ -54,7 +54,7 @@ def get_scraperapi_key() -> str:
 
 def build_scraperapi_url(url: str, api_key: str, render: bool = False, country: str = "") -> str:
     """ScraperAPI proxy URL oluştur."""
-    proxy = f"http://api.scraperapi.com/?api_key={api_key}&url={quote_plus(url)}"
+    proxy = f"https://api.scraperapi.com/?api_key={api_key}&url={quote_plus(url)}"
     if render:
         proxy += "&render=true"
     if country:
